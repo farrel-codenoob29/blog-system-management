@@ -18,11 +18,9 @@ class AppServiceProvider extends ServiceProvider
 
     /**
      * Bootstrap any application services.
-     */ 
+     */
     public function boot(): void
     {
-        Gate::define('admin', function(User $user) {
-            return $user->is_admin;
-        });
+        
     }
 }

@@ -38,7 +38,7 @@ class LoginController extends Controller
 
         request()->session()->regenerateToken();// <-- mencegah csrf attack
 
-        return redirect('/');
+        return redirect('/dashboard');
 
     }
 }

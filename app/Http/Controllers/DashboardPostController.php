@@ -7,6 +7,7 @@ use App\Models\Category;
 use Cviebrock\EloquentSluggable\Services\SlugService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Auth;
 
 class DashboardPostController extends Controller
 {
@@ -15,6 +16,11 @@ class DashboardPostController extends Controller
      */
     public function index()
     {
+        if (auth()->user()->hasRole('admin')) {
+            $posts = Post::latest()->get(); // admin lihat semua post
+        } else {
+            $posts = Post::where('author_id', auth()->id())->latest()->get(); // user hanya lihat postnya sendiri
+        }
         return view('dashboard.posts.index', [
             'posts' => Post::where('author_id', auth()->user()->id)->get()
         ]);
@@ -33,8 +39,12 @@ class DashboardPostController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(Request $request, Post $post)
     {
+        if ($post->author_id !== auth()->id() && auth()->user()->hasRole('user')) {
+            abort(403);
+        }
+
         $validatedData = $request->validate([
             'title' => 'required|max:255',
             'slug' => 'required|unique:posts',
@@ -58,8 +68,8 @@ class DashboardPostController extends Controller
      */
     public function show(Post $post)
     {
-        if (auth()->id() !== $post->author_id && !auth()->user()->is_admin) {
-            abort(403, 'Anda Bukan Admin!');
+        if (!Auth::check() || (Auth::id() !== $post->author_id && !Auth::user()?->hasRole('admin'))) {
+            abort(403, 'Post ini bukan milik anda!');
         }
         return view('dashboard.posts.show', [
             'post' => $post
@@ -71,9 +81,10 @@ class DashboardPostController extends Controller
      */
     public function edit(Post $post) // <-- untuk nampilin view edit
     {
-        if (auth()->id() !== $post->author_id && !auth()->user()->is_admin) {
-            abort(403, 'Anda tidak diizinkan untuk mengedit post ini!');
+        if (auth()->user()->hasRole('user') && auth()->id() !== $post->author_id) {
+            abort(403, 'Anda tidak punya izin untuk melihat post ini.');
         }
+
         return view('dashboard.posts.edit', [
             'post' => $post,
             'categories' => Category::all()
@@ -85,9 +96,10 @@ class DashboardPostController extends Controller
      */
     public function update(Request $request, Post $post)// <-- untuk memproses edit datanya
     {
-        if (auth()->id() !== $post->author_id && !auth()->user()->is_admin) {
-            abort(403, 'Kamu tidak memiliki izin untuk mengedit post ini.');
+        if (!Auth::check() || (Auth::id() !== $post->author_id && !Auth::user()?->hasRole('admin'))) {
+            abort(403, 'Post ini bukan milik anda!');
         }
+
         $rules = ([
             'title' => 'required|max:255',
             'category_id' => 'required',
@@ -119,9 +131,10 @@ class DashboardPostController extends Controller
      */
     public function destroy(Post $post)
     {
-        if (auth()->id() !== $post->author_id && !auth()->user()->is_admin) {
-            abort(403, 'Kamu tidak memiliki izin untuk menghapus post ini.');
+        if (!Auth::check() || (Auth::id() !== $post->author_id && !Auth::user()?->hasRole('admin'))) {
+            abort(403, 'Post ini bukan milik anda!');
         }
+
         if ($post->image) {
             Storage::delete($post->image);
         }

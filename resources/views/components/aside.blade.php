@@ -39,29 +39,29 @@
             </li>
         </ul>
 
-        @can('admin')
-        <hr class="bg-gray-600">
-        <h6 class="flex justify-between items-center px-3 mt-4 mb-1 text-gray-500">
-            <span>ADMINISTRATOR</span>
-        </h6>
-        <ul>
-            <li>
-                <a href="/dashboard/categories"
-                    class="flex items-center gap-2 p-2 rounded
+        @role('admin')
+            <hr class="bg-gray-600">
+            <h6 class="flex justify-between items-center px-3 mt-4 mb-1 text-gray-500">
+                <span>ADMINISTRATOR</span>
+            </h6>
+            <ul>
+                <li>
+                    <a href="/dashboard/categories"
+                        class="flex items-center gap-2 p-2 rounded
                         {{ Request::is('dashboard/categories*') ? 'bg-gray-200 font-semibold text-blue-600' : 'text-gray-700 hover:bg-gray-100' }}">
 
-                    <!-- Icon tag/category -->
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M7 7h10M7 11h10M7 15h6M5 5v14a2 2 0 002 2h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2z" />
-                    </svg>
+                        <!-- Icon tag/category -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M7 7h10M7 11h10M7 15h6M5 5v14a2 2 0 002 2h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2z" />
+                        </svg>
 
-                    <span>Categories</span>
-                </a>
-            </li>
-        </ul>
-        @endcan
+                        <span>Categories</span>
+                    </a>
+                </li>
+            </ul>
+        @endrole
 
         <!-- LOGOUT -->
         <form action="/logout" method="POST">

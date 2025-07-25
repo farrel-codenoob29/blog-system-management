@@ -5,6 +5,7 @@ use App\Models\Category;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\DashboardPostController;
+use App\Http\Controllers\AdminPostController;
 use App\Models\Post;
 use App\Models\User;
 
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/post-images/{filename}', function ($filename) {
     // Cek apakah user punya akses
-    if (!auth()->user() || !auth()->user()?->is_admin) {
+    if (!auth()->user() || !auth()->user()?->hasRole('admin')) {
         abort(403, 'Tidak diizinkan.');
     }
 
@@ -31,7 +32,7 @@ Route::get('/', function () {
 });
 
 Route::get('/about', function () {
-    return view('about', ['title' => 'About Page', 'name' => 'Farrel Diego Akbar','nohp' => '+6282155235200','quote' => 'and one day, u will look back to where u are started and be amazed of how far you have come.']);
+    return view('about', ['title' => 'About Page', 'name' => 'Farrel Diego Akbar', 'nohp' => '+6282155235200', 'quote' => 'and one day, u will look back to where u are started and be amazed of how far you have come.']);
 });
 
 // 2 rute baru
@@ -70,15 +71,22 @@ Route::post('/logout', [LoginController::class, 'logout']); //< -- untuk logout
 Route::get('/register', [RegisterController::class, 'index'])->middleware('guest');
 Route::post('/register', [RegisterController::class, 'store']);
 
-Route::get('/dashboard', function() {
+Route::get('/dashboard', function () {
     return view('dashboard.index');
 })->middleware('auth');
+
+Route::middleware(['auth', 'role:admin'])->group(function () {
+    Route::get('/dashboard/allpost', [AdminPostController::class, 'index'])->name('dashboard.allpost.index');
+});
 
 Route::get('/dashboard/posts/checkSlug', [DashboardPostController::class, 'checkSlug'])->middleware('auth');
 Route::get('/dashboard/categories/checkSlug', [AdminCategoryController::class, 'checkSlug'])->middleware('auth');
 
 
-Route::resource('/dashboard/posts', DashboardPostController::class)->middleware('auth');
-Route::resource('/dashboard/categories', AdminCategoryController::class)->middleware('auth');
+Route::middleware(['auth'])->group(function () {
+    Route::resource('/dashboard/posts', DashboardPostController::class);
+});
 
-Route::resource('/dashboard/categories', AdminCategoryController::class)->except('show')->middleware('admin');
+Route::middleware(['auth', 'role:admin'])->group(function () {
+    Route::resource('/dashboard/categories', AdminCategoryController::class)->except('show');
+});
