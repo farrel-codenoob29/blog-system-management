@@ -7,6 +7,10 @@
     <title>Dashboard</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <link href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css" rel="stylesheet" />
+
     <style>
         [x-cloak] {
             display: none !important;
@@ -70,8 +74,9 @@
                 <a href="/dashboard/posts/create"
                     class="bg-blue-500 text-white px-4 py-2 mb-3 rounded hover:bg-blue-600 transition text-center">Buat
                     Artikel baru!</a>
+                <br> <br>
                 <div class="overflow-x-auto bg-white rounded shadow">
-                    <table class="min-w-full table-auto">
+                    <table id="posts-table" class="min-w-full table-auto">
                         <thead class="bg-gray-100 hidden md:table-header-group">
                             <tr class="text-left text-gray-600 uppercase text-sm leading-normal">
                                 <th class="py-3 px-6">No</th>
@@ -80,63 +85,57 @@
                                 <th class="py-3 px-6">Actions</th>
                             </tr>
                         </thead>
-                        <tbody class="text-gray-700 text-sm">
-                            @foreach ($posts as $post)
-                                <tr class="border-b border-gray-200 hover:bg-gray-50 flex flex-col md:table-row">
-                                    <td class="py-3 px-6 md:table-cell flex justify-between md:block">
-                                        <span class="font-semibold md:hidden">No:</span>
-                                        {{ $loop->iteration }}
-                                    </td>
-                                    <td class="py-3 px-6 md:table-cell flex justify-between md:block">
-                                        <span class="font-semibold md:hidden">Title:</span>
-                                        {{ $post->title }}
-                                    </td>
-                                    <td class="py-3 px-6 md:table-cell flex justify-between md:block">
-                                        <span class="font-semibold md:hidden">Category:</span>
-                                        {{ $post->category->name }}
-                                    </td>
-                                    <td class="py-3 px-6 md:table-cell flex justify-between md:block space-x-2">
-                                        <span class="font-semibold md:hidden">Actions:</span>
-                                        <div class="flex gap-2">
-                                            {{-- Show --}}
-                                            <a href="/dashboard/posts/{{ $post->slug }}"
-                                                class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition text-center">Show</a>
-
-                                            {{-- Edit --}}
-                                            <a href="/dashboard/posts/{{ $post->slug }}/edit"
-                                                class="bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600 transition text-center">
-                                                Edit
-                                            </a>
-
-                                            {{-- Delete --}}
-                                            <form action="/dashboard/posts/{{ $post->slug }}" method="post">
-                                                @method('delete')
-                                                @csrf
-                                                <button class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 transition text-center" onclick="return confirm('yakin mau hapus artikel ini?')">Delete</button>
-                                            </form>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
                     </table>
                 </div>
             </main>
         </div>
     </div>
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-    const closeBtn = document.querySelector('[data-dismiss-target="#alert-3"]');
-    const alertBox = document.getElementById('alert-3');
+    <script>
+        $(document).ready(function() {
+            $('#posts-table').DataTable({
+                processing: true,
+                serverSide: true,
+                ajax: '{{ url('/dashboard/posts') }}',
+                columns: [{
+                        data: 'DT_RowIndex',
+                        name: 'DT_RowIndex',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'title',
+                        name: 'title'
+                    },
+                    {
+                        data: 'category',
+                        name: 'category',
+                        orderable: false
+                    },
+                    {
+                        data: 'action',
+                        name: 'action',
+                        orderable: false,
+                        searchable: false
+                    }
+                ]
+            });
+        });
 
-    if (closeBtn && alertBox) {
-      closeBtn.addEventListener('click', function () {
-        alertBox.remove(); // Hapus alert dari DOM
-      });
-    }
-  });
-</script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const closeButtons = document.querySelectorAll('[data-dismiss-target]');
 
+            closeButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const targetSelector = button.getAttribute('data-dismiss-target');
+                    const alertElement = document.querySelector(targetSelector);
+
+                    if (alertElement) {
+                        alertElement.classList.add('hidden');
+                    }
+                });
+            });
+        });
+    </script>
 </body>
 
 

@@ -8,23 +8,102 @@ use Cviebrock\EloquentSluggable\Services\SlugService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
+use Yajra\DataTables\Facades\DataTables;
 
 class DashboardPostController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        if (auth()->user()->hasRole('admin')) {
-            $posts = Post::latest()->get(); // admin lihat semua post
-        } else {
-            $posts = Post::where('author_id', auth()->id())->latest()->get(); // user hanya lihat postnya sendiri
+        if ($request->ajax()) {
+            if (auth()->user()->hasRole('admin')) {
+                $posts = Post::with('category')->latest(); // Eager load category
+            } else {
+                $posts = Post::with('category')
+                    ->where('author_id', auth()->id())
+                    ->latest();
+            }
+
+            return DataTables::of($posts)
+                ->addIndexColumn()
+                ->addColumn('category', function ($row) {
+                    return $row->category ? $row->category->name : '-'; // Ambil nama kategori
+                })
+                ->addColumn('action', function ($row) {
+                    $showUrl = route('posts.show', $row->slug);
+                    $editUrl = route('posts.edit', $row->slug);
+                    $deleteUrl = route('posts.destroy', $row->slug);
+
+                    return '
+        <div class="flex space-x-2">
+            <a href="' . $showUrl . '" class="inline-block px-3 py-1 bg-green-500 text-white text-sm rounded hover:bg-blue-600">Show</a>
+            <a href="' . $editUrl . '" class="inline-block px-3 py-1 bg-blue-500 text-white text-sm rounded hover:bg-green-600">Edit</a>
+            <form action="' . $deleteUrl . '" method="POST" onsubmit="return confirm(\'Yakin ingin menghapus?\')" class="inline">
+                ' . csrf_field() . method_field('DELETE') . '
+                <button type="submit" class="px-3 py-1 bg-red-500 text-white text-sm rounded hover:bg-red-600">Delete</button>
+            </form>
+        </div>
+    ';
+                })
+                ->rawColumns(['action']) // penting untuk render HTML button
+                ->make(true);
         }
-        return view('dashboard.posts.index', [
-            'posts' => Post::where('author_id', auth()->user()->id)->get()
-        ]);
+
+        return view('dashboard.posts.index');
     }
+
+
+    public function data(Request $request)
+    {
+        // Cek apakah user adalah admin
+        if (auth()->user()->hasRole('admin')) {
+            // Admin melihat semua post
+            $posts = Post::with('category', 'author')->latest();
+        } else {
+            // Non-admin hanya melihat post miliknya
+            $posts = Post::with('category', 'author')
+                ->where('author_id', auth()->id())
+                ->latest()->get();
+        }
+
+        return DataTables::of($posts)
+            ->addIndexColumn()
+
+            // Kolom kategori
+            ->addColumn('category', function ($post) {
+                return $post->category ? $post->category->name : '-';
+            })
+
+            // Kolom author
+            ->addColumn('author', function ($row) {
+                return $row->author ? $row->author->name : '-';
+            })
+
+            // Kolom aksi (Edit dan Delete)
+            ->addColumn('action', function ($row) {
+                $editUrl = route('dashboard.posts.edit', $row->id);
+                $deleteUrl = route('dashboard.posts.destroy', $row->id);
+
+                return '
+                <a href="' . $editUrl . '" class="btn btn-sm btn-primary">Edit</a>
+                <form action="' . $deleteUrl . '" method="POST" style="display:inline-block; margin-left: 5px;">
+                    ' . csrf_field() . method_field('DELETE') . '
+                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm(\'Yakin ingin menghapus?\')">Delete</button>
+                </form>
+            ';
+            })
+
+            // Render kolom action sebagai HTML
+            ->rawColumns(['action'])
+
+            ->make(true);
+    }
+
+
+
+
 
     /**
      * Show the form for creating a new resource.
