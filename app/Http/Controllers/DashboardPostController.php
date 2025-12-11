@@ -38,8 +38,8 @@ class DashboardPostController extends Controller
 
                     return '
         <div class="flex space-x-2">
-            <a href="' . $showUrl . '" class="inline-block px-3 py-1 bg-green-500 text-white text-sm rounded hover:bg-blue-600">Show</a>
-            <a href="' . $editUrl . '" class="inline-block px-3 py-1 bg-blue-500 text-white text-sm rounded hover:bg-green-600">Edit</a>
+            <a href="' . $showUrl . '" class="inline-block px-3 py-1 bg-green-500 text-white text-sm rounded hover:bg-green-600">Show</a>
+            <a href="' . $editUrl . '" class="inline-block px-3 py-1 bg-blue-500 text-white text-sm rounded hover:bg-blue-600">Edit</a>
             <form action="' . $deleteUrl . '" method="POST" onsubmit="return confirm(\'Yakin ingin menghapus?\')" class="inline">
                 ' . csrf_field() . method_field('DELETE') . '
                 <button type="submit" class="px-3 py-1 bg-red-500 text-white text-sm rounded hover:bg-red-600">Delete</button>
@@ -100,10 +100,6 @@ class DashboardPostController extends Controller
 
             ->make(true);
     }
-
-
-
-
 
     /**
      * Show the form for creating a new resource.

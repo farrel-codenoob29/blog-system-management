@@ -71,17 +71,12 @@ Route::post('/logout', [LoginController::class, 'logout']); //< -- untuk logout
 Route::get('/register', [RegisterController::class, 'index'])->middleware('guest');
 Route::post('/register', [RegisterController::class, 'store']);
 
-Route::get('/dashboard', function () {
-    return view('dashboard.index');
-})->middleware('auth');
-
-
-Route::get('/dashboard/posts/checkSlug', [DashboardPostController::class, 'checkSlug'])->middleware('auth');
-Route::get('/dashboard/categories/checkSlug', [AdminCategoryController::class, 'checkSlug'])->middleware('auth');
-
 
 Route::middleware(['auth'])->group(function () {
     Route::resource('/dashboard/posts', DashboardPostController::class);
+    Route::get('/dashboard', function () {return view('dashboard.index');});
+    Route::get('/dashboard/posts/checkSlug', [DashboardPostController::class, 'checkSlug']);
+    Route::get('/dashboard/categories/checkSlug', [AdminCategoryController::class, 'checkSlug']);
 });
 
 // yajra

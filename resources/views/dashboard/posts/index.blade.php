@@ -80,8 +80,8 @@
                         <thead class="bg-gray-100 hidden md:table-header-group">
                             <tr class="text-left text-gray-600 uppercase text-sm leading-normal">
                                 <th class="py-3 px-6">No</th>
-                                <th class="py-3 px-6">Title</th>
-                                <th class="py-3 px-6">Category</th>
+                                <th class="py-3 px-6">Judul</th>
+                                <th class="py-3 px-6">Kategori</th>
                                 <th class="py-3 px-6">Actions</th>
                             </tr>
                         </thead>

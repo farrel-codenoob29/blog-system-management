@@ -6,6 +6,7 @@ use App\Models\Category;
 use Illuminate\Http\Request;
 use Cviebrock\EloquentSluggable\Services\SlugService;
 use Illuminate\Validation\Rule;
+use Yajra\DataTables\Facades\DataTables;
 
 
 class AdminCategoryController extends Controller
@@ -13,11 +14,32 @@ class AdminCategoryController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        return view('dashboard.categories.index', [
-            'categories' => Category::all()
-        ]);
+        if ($request->ajax()) {
+            $data = Category::latest();
+
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->addColumn('aksi', function ($item) {
+                    $editUrl = route('categories.edit', $item->slug);
+                    $deleteUrl = route('categories.destroy', $item->slug);
+
+                    return '
+                    <div class="flex space-x-2">
+                        <a href="' . $editUrl . '" class="bg-yellow-500 text-white px-3 py-1 rounded text-xs hover:bg-yellow-600">Edit</a>
+                        <form action="' . $deleteUrl . '" method="POST" onsubmit="return confirm(\'Apakah kamu yakin ingin menghapus?\');">
+                            ' . csrf_field() . method_field('DELETE') . '
+                            <button type="submit" class="bg-red-500 text-white px-3 py-1 rounded text-xs hover:bg-red-600">Delete</button>
+                        </form>
+                    </div>
+                ';
+                })
+                ->rawColumns(['aksi'])
+                ->make(true);
+        }
+
+        return view('dashboard.categories.index'); // atau sesuaikan dengan view-mu
     }
 
     /**

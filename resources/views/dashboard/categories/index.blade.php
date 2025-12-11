@@ -7,6 +7,9 @@
     <title>Dashboard</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <link href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css" rel="stylesheet" />
     <style>
         [x-cloak] {
             display: none !important;
@@ -69,52 +72,24 @@
 
                 <!-- main page -->
 
-                <a href="/dashboard/categories/create" class="bg-blue-500 text-white px-4 py-2 mb-3 rounded hover:bg-blue-600 transition text-center">
+                <a href="/dashboard/categories/create"
+                    class="bg-blue-500 text-white px-4 py-2 mb-3 rounded hover:bg-blue-600 transition text-center">
                     Buat Kategori baru!
                 </a>
                 <div class="w-full max-w-5xl mx-auto mt-6 px-4">
                     <div class="overflow-x-auto bg-white rounded shadow border">
-                        <table class="min-w-full table-auto">
-                            <thead class="bg-gray-100 hidden md:table-header-group">
-                                <tr class="text-left text-gray-600 uppercase text-sm leading-normal">
-                                    <th class="py-3 px-6">No</th>
-                                    <th class="py-3 px-6">Category Name</th>
-                                    <th class="py-3 px-6">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody class="text-gray-700 text-sm">
-                                @foreach ($categories as $category)
-                                    <tr class="border-b border-gray-200 hover:bg-gray-50 flex flex-col md:table-row">
-                                        <td class="py-3 px-6 md:table-cell flex justify-between md:block">
-                                            <span class="font-semibold md:hidden">No:</span>
-                                            {{ $loop->iteration }}
-                                        </td>
-                                        <td class="py-3 px-6 md:table-cell flex justify-between md:block">
-                                            <span class="font-semibold md:hidden">Category:</span>
-                                            {{ $category->name }}
-                                        </td>
-                                        <td class="py-3 px-6 md:table-cell">
-                                            <div class="flex flex-col sm:flex-row gap-2">
-                                                <a href="/dashboard/categories/{{ $category->slug }}/edit"
-                                                    class="bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600 transition text-center">
-                                                    Edit
-                                                </a>
-                                                <form action="/dashboard/categories/{{ $category->slug }}"
-                                                    method="post"
-                                                    onsubmit="return confirm('Yakin mau hapus kategori ini?')">
-                                                    @csrf
-                                                    @method('delete')
-                                                    <button type="submit"
-                                                        class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 transition text-center">
-                                                        Delete
-                                                    </button>
-                                                </form>
-                                            </div>
-                                        </td>
+                        <div class="overflow-x-auto">
+                            <table id="datatable" class="min-w-full bg-white border border-gray-200">
+                                <thead>
+                                    <tr class="bg-gray-100 text-left text-sm font-semibold text-gray-600 uppercase">
+                                        <th class="px-4 py-3 border-b">#</th>
+                                        <th class="px-4 py-3 border-b">Nama Kategori</th>
+                                        <th class="px-4 py-3 border-b">Aksi</th>
                                     </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody class="text-gray-700 text-sm"></tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
 
@@ -123,6 +98,31 @@
         </div>
     </div>
     <script>
+        $(document).ready(function() {
+            $('#datatable').DataTable({
+                processing: true,
+                serverSide: true,
+                ajax: '{{ route('categories.index') }}',
+                columns: [{
+                        data: 'DT_RowIndex',
+                        name: 'DT_RowIndex',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'name',
+                        name: 'name'
+                    },
+                    {
+                        data: 'aksi',
+                        name: 'aksi',
+                        orderable: false,
+                        searchable: false
+                    },
+                ]
+            });
+        });
+
         document.addEventListener('DOMContentLoaded', function() {
             const closeBtn = document.querySelector('[data-dismiss-target="#alert-3"]');
             const alertBox = document.getElementById('alert-3');
